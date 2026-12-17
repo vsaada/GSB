@@ -1,64 +1,79 @@
+
 <template>
     <div>
-        <!-- Bannière d'erreur cachée par défaut (erreur = false) -->
+        <!-- Bannière d'erreur -->
         <div v-if="erreur" class="banniere-erreur">
             Erreur d’authentification
         </div>
 
         <h1>GSB</h1>
         <h3>Identifiez-vous</h3>
-        
-        <!-- @submit.prevent empêche le rechargement et appelle getLogin -->
+
+        <!-- Formulaire de connexion -->
         <form @submit.prevent="getLogin">
             <p>
                 <label>Login : </label>
                 <input type="text" v-model="login"/>
             </p>
+
             <p>
                 <label>Mot de passe : </label>
                 <input type="password" v-model="mdp"/>
             </p>
+
             <button type="submit">Connexion</button>
-            
-            <!-- Messages de retour demandés -->
-            <p v-if="succes" style="color: green;">Succès</p>
-            <p v-if="erreur" style="color: red;">Erreur</p>
+
+            <!-- Messages de retour -->
+            <p v-if="succes" style="color: green;">
+                Succès
+            </p>
+
+            <p v-if="erreur" style="color: red;">
+                Erreur
+            </p>
         </form>
     </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-//Importation et initialisation du store
-import { useGsStore } from '@/stores/gsbStore'
-const store = useGsStore()
+import { useRouter } from 'vue-router'
 
+// Importation du store Pinia
+import { useGsStore } from '@/stores/gsbStore'
+
+const store = useGsStore()
+const router = useRouter()
+
+// Variables du formulaire
 const login = ref('')
 const mdp = ref('')
 const erreur = ref(false)
 const succes = ref(false)
 
-//Méthode qui va être appelée au clic sur le bouton
-
+// Méthode de connexion
 const getLogin = async () => {
-    try{
-        //On appelle l'action du store
-        const data = await store.loginVisiteur(login.value, mdp.value);
+    try {
+        // Appel du store
+        const data = await store.loginVisiteur(login.value, mdp.value)
 
-        //Vérification de la réponse
-        if (data && data.id){
-            succes.value = true;
-            erreur.value = false;
-        
-        }else{
-            succes.value = false;
-            erreur.value = true;
+        // Vérification de la connexion
+        if (data && data.id) {
+            succes.value = true
+            erreur.value = false
+
+            // Redirection vers la page d'accueil
+            router.push('/accueil')
+
+        } else {
+            succes.value = false
+            erreur.value = true
         }
-    } catch{
-        //en cas d'erreur de connexion au serveur
-        succes.value = false;
-        erreur.value = true;
+
+    } catch (error) {
+        // En cas d'échec
+        succes.value = false
+        erreur.value = true
     }
 }
 </script>
-
